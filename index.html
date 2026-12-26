@@ -143,7 +143,15 @@ const F={collection:path,doc:path,addDoc:(c,o)=>(D[c+'/'+crypto.randomUUID()]=o,
  deleteDoc:p=>(delete D[p],save()),getDoc:async p=>({data:()=>D[p]}),onSnapshot(c,cb){const s=[c,cb];subs.add(s);queueMicrotask(()=>subs.has(s)&&snap(s));return()=>subs.delete(s)},arrayUnion:u=>({u}),arrayRemove:r=>({r})};
 const S={ref:()=>({}),async uploadBytes(r,f){const b=await createImageBitmap(f),k=Math.min(1,1080/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);r.url=c.toDataURL('image/jpeg',.85)},getDownloadURL:async r=>r.url};
 // Dán cấu hình Firebase của bạn vào đây (Project settings > Your apps > Web)
-const FIREBASE={apiKey:'AIzaSyAsMMhvocvaQA2eb2mv5nEa_HD8kd7EciY',authDomain:'inst-fic.firebaseapp.com',projectId:'inst-fic',appId:'1:869020102615:web:019a35e8f19e0ec67e6592'};
+const FIREBASE={
+ apiKey: "AIzaSyBUxj-0Mr2_QN7LZCISGWldsOzHZu8C6jI",
+  authDomain: "donutstore-zalo.firebaseapp.com",
+  projectId: "donutstore-zalo",
+  storageBucket: "donutstore-zalo.firebasestorage.app",
+  messagingSenderId: "591336862452",
+  appId: "1:591336862452:web:b8c00ab91a2d1d20c0a4a1",
+  measurementId: "G-ZFLXKHPKN2"
+ };
 let me=null,FA=null,fa=null;
 const U={onAuthStateChanged:(_,cb)=>{U.cb=cb;cb({uid:'local'})}},auth={},db='',st={},$=s=>document.querySelector(s);
 let uid,fics=[],fid,items=[],pov,view='home',arg,idx=0,unFic,unItems;
