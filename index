@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fic Instagram Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#fff;--fg:#000;--soft:#efefef;--line:#dbdbdb;--mute:#737373;--page:#f2f2f5;--blue:#4a5df9;color-scheme:light}
+:root[data-t=dark]{--bg:#0b1014;--fg:#f5f5f5;--soft:#25292e;--line:#262a2f;--mute:#a8a8a8;--page:#000;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--fg);font:14px/1.35 -apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:9px;padding:8px 12px}button{cursor:pointer;font-weight:600}
+.i{background:none;padding:3px;display:inline-flex;align-items:center;gap:5px}.blue{background:var(--blue);color:#fff}svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.fill svg{fill:currentColor}.red svg{fill:#ff3040;stroke:#ff3040}
+#app{display:flex;gap:24px;justify-content:center;padding:16px;align-items:flex-start}
+#phone{width:430px;height:min(932px,calc(100dvh - 32px));border:9px solid #1c1c1e;border-radius:58px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;flex:none}
+.status{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-weight:600;font-size:16px}.status:after{content:"▂▄▆ ᯤ ▰";font-size:12px}
+.status:before{content:"9:41"}.island{position:absolute;top:10px;left:50%;translate:-50%;width:122px;height:34px;border-radius:20px;background:#000}
+#screen{flex:1;overflow:auto;min-height:0;scrollbar-width:none;display:flex;flex-direction:column}#screen>*{flex:none}#screen>.story{flex:1;min-height:0}
+#nav{display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);padding:9px 0 22px}
+#admin{background:var(--bg);border-radius:14px;padding:16px;width:340px;max-width:100%}
+.row{display:flex;gap:10px;align-items:center;padding:6px 14px}#admin .row{flex-wrap:wrap}.grow{flex:1;min-width:0}small,.mute{color:var(--mute)}.head{height:48px;font-size:19px}
+.logo{font:36px "Grand Hotel",cursive}.av{border-radius:50%;object-fit:cover;background:var(--soft);cursor:pointer;flex:none}
+.r{display:inline-flex;padding:2.5px;border-radius:50%}.r img{border:3px solid var(--bg)}.r.on{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf)}.r.cf{background:#1cd14f}
+.tray{display:flex;gap:10px;overflow-x:auto;padding:6px 10px;scrollbar-width:none;align-items:flex-end}.tray>*{width:82px;flex:none;text-align:center;font-size:12px;overflow:hidden;white-space:nowrap;background:none;padding:0;font-weight:400;position:relative}
+.badge{position:absolute;right:6px;bottom:18px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;border:2px solid var(--bg);line-height:18px;font-size:17px}
+.note{display:block;margin:0 auto -12px;position:relative;background:var(--bg);box-shadow:0 1px 8px #0003;border-radius:14px;padding:5px 7px;font-size:11px;white-space:normal;min-height:30px}
+.media{position:relative}.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.slides img{width:100%;flex:none;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start}.count{position:absolute;top:12px;right:12px;background:#0009;color:#fff;border-radius:14px;padding:3px 9px;font-size:12px}.dots{text-align:center;color:var(--blue);height:14px}
+.stats{display:flex;flex:1;justify-content:space-around}.stats b{display:block;font-size:17px}.btns button{flex:1;padding:7px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:6px}.tabs span{flex:1;display:flex;justify-content:center;padding:9px;color:var(--mute)}.tabs span:first-child{color:var(--fg);border-bottom:1.5px solid}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer}.lock{text-align:center;padding:30px}.lock svg{width:64px;height:64px}
+.search{margin:4px 14px;background:var(--soft);border-radius:10px;padding:8px 12px;color:var(--mute)}
+.msg{max-width:72%;margin:2px 14px;padding:9px 14px;border-radius:21px;background:var(--soft);width:fit-content;cursor:pointer;white-space:pre-wrap;font-size:15px;flex:none}.msg.me{margin-left:auto;background:var(--me,#4f3df5);color:#fff}.msg img{max-width:100%;border-radius:14px;display:block}.call{display:flex;gap:10px;align-items:center;min-width:180px}.msg.me .call small{color:#ddd}
+.bar{margin:auto 10px 18px;background:var(--soft);border-radius:26px;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;position:sticky;bottom:10px}.bar input{flex:1;min-width:0;background:none}.cam{background:var(--me,#4a5df9);color:#fff;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.story{display:flex;flex-direction:column}.bars{display:flex;gap:3px;padding:4px 8px}.bars i{flex:1;height:2px;background:var(--line)}.bars i.on{background:var(--fg)}
+.stage{flex:1;min-height:0;position:relative}.stage img{width:100%;height:100%;object-fit:cover;border-radius:10px}.stage p{position:absolute;bottom:14px;width:100%;text-align:center;color:#fff;text-shadow:0 1px 4px #000}
+.pill{flex:1;min-width:0;background:none;border:1px solid var(--mute);border-radius:24px;padding:10px 16px}.star{background:#1cd14f;color:#fff;border-radius:14px;padding:2px 12px}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--fg);width:min(380px,92vw)}dialog label{display:block;margin:8px 0}dialog input:not([type=checkbox]),dialog textarea,dialog select{width:100%}
+#toast{position:fixed;bottom:12px;left:12px;background:#222;color:#fff;padding:10px 14px;border-radius:10px;z-index:9}#toast:empty{display:none}
+@media(max-width:850px){#app{flex-direction:column;padding:0;gap:0;align-items:stretch}#phone{width:100%;height:100dvh;border:0;border-radius:0}.island,.status{display:none}#admin{width:100%}}
+:root{--soft:#eff1f5;--link:#00376b}:root[data-t=dark]{--bg:#0c1014;--soft:#262b31;--line:#22272d;--link:#85a1ff}
+body{font-family:-apple-system,"SF Pro Text",Inter,sans-serif}.dk{--bg:#0c1014;--fg:#fff;--line:#555;--mute:#ccc;--soft:#262b31;background:var(--bg)!important;color:#fff}
+.status:before,.status:after{content:none}.sb{width:66px;height:12px;fill:currentColor;stroke:none}.head{font-size:20px;height:52px}a{color:var(--link);text-decoration:none}
+.slides{align-items:flex-start}.slides img{aspect-ratio:auto;height:auto;max-height:540px}.snd{position:absolute;right:12px;bottom:12px;background:#222c;color:#fff;border-radius:50%;padding:7px;display:flex}.snd svg{width:16px;height:16px}
+.dots{display:flex;justify-content:center;align-items:center;gap:4px;padding-top:12px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue)}.d{display:none}[data-t=dark] .d{display:flex}[data-t=dark] .l{display:none}
+.stack{display:inline-flex;vertical-align:middle;margin-right:6px}.stack img{border:1.5px solid var(--bg)}.stack img+img{margin-left:-9px}
+.stats{justify-content:space-between;padding:4px 30px 0 14px}.stats b{font-size:17px}.btns{gap:6px}.btns button{border-radius:10px;padding:7px 8px}.btns .sq{flex:none}
+.hl{display:inline-block;padding:3px;border:3px solid var(--line);border-radius:50%}.hl>*{display:grid}
+.tabs{border:0;border-bottom:1px solid var(--line)}.tabs span{border:0!important}.tabs span:first-child svg{fill:currentColor;stroke:none}.tabs span:first-child{box-shadow:inset 0 -2px var(--fg)}
+.grid>div{position:relative;cursor:pointer}.grid img{aspect-ratio:3/4;display:block}.grid svg{position:absolute;top:7px;right:7px;color:#fff;width:20px;height:20px}
+.lock>svg{border:2px solid var(--fg);border-radius:50%;padding:18px;width:96px;height:96px}
+.mr{display:flex;align-items:flex-end;gap:8px;margin:2px 12px;flex:none}.mr.me{justify-content:flex-end}.mr .msg{margin:0}.msg.has{background:var(--soft);color:var(--fg);border-radius:22px;padding:13px 16px}
+.call small{display:block;color:var(--mute)!important}.ci{width:44px;height:44px;border-radius:50%;background:#878a93;color:#fff;display:grid;place-items:center}.ci svg{fill:currentColor;width:21px;height:21px}.ci.miss{background:#f0142f}.back{margin-top:10px;background:var(--bg);border-radius:10px;padding:9px;text-align:center;font-weight:600}
+.wave{display:flex;align-items:center;gap:2px}.wave i{width:2px;background:currentColor;border-radius:2px}.react{display:block;width:max-content;font-size:13px;background:var(--soft);border-radius:12px;padding:0 6px;margin-top:4px}
+.stage{border-radius:12px;overflow:hidden;background:#1c1c1c}.star{font-size:15px}.dot{position:relative}.dot:after{content:"";position:absolute;right:0;top:2px;width:9px;height:9px;border-radius:50%;background:#ff3040}
+.at{color:var(--link);cursor:pointer}.msg .at{font-weight:600}.msg.me .at{color:#fff;text-decoration:underline}
+.stage .stxt{bottom:auto;width:max-content;max-width:90%;transform:translate(-50%,-50%);margin:0;font-size:21px;font-weight:700;white-space:pre-wrap;touch-action:none;cursor:move;user-select:none}.stxt .at{color:inherit;text-decoration:underline}
+#admin{padding:0 0 12px;border:1px solid var(--line);border-radius:12px;max-height:calc(100dvh - 32px);overflow:auto}#admin h4{margin:0;padding:16px 16px 6px;font-size:16px;border-top:1px solid var(--line)}#admin .ah{display:flex;align-items:baseline;gap:8px;padding:8px 16px}.ar{display:flex;gap:12px;align-items:center;padding:7px 16px;cursor:pointer}#admin .lk{background:none;color:var(--blue);padding:6px 0;margin-right:8px}.on1{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px}
+[data-chat]>.head{position:sticky;top:0;background:var(--bg);z-index:2}svg{stroke-width:1.6}b,h2,h3{font-weight:600}button{font-weight:500}.slides img{max-height:none}.stage img{object-fit:contain}
+.dn{width:14px;height:14px;vertical-align:-2px}.star{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:4px 10px}.star svg{width:15px;height:15px}.star .f{fill:currentColor}
+.sb{width:70px;height:13px;fill:currentColor;stroke:none}
+.rp{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:3px;background:var(--bg);border-radius:20px;padding:2px 7px 2px 2px}.rp svg{width:15px;height:15px}
+.stage .stxt{padding:2px 8px;border-radius:9px}.q{display:block;opacity:.7;margin:0 14px}.mr .q{margin:0}.rebar{margin:auto 14px 4px;font-size:12px;display:flex;justify-content:space-between}.rebar+.bar{margin-top:0}
+.crop{width:auto;max-width:95vw;text-align:center}.cw{position:relative;display:inline-block;overflow:hidden;line-height:0}.cw img{max-width:80vw;max-height:55vh}.cb{position:absolute;border:1px solid #fff;box-shadow:0 0 0 999px #0009;cursor:move;touch-action:none}.cb i{position:absolute;right:0;bottom:0;width:22px;height:22px;background:#fff;cursor:nwse-resize}.cr{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}
+.cm{display:flex;gap:8px;align-items:flex-start}.cm .i svg{width:15px;height:15px}.cm .i{font-size:11px;gap:2px}.snd{border:0;cursor:pointer}
+.own{justify-content:flex-end;padding-bottom:18px}.own button{flex-direction:column;gap:2px;font-size:12px;min-width:62px}.own button:first-child{margin-right:auto}
+.nr{position:absolute;right:4px;top:62px;background:var(--bg);border-radius:12px;box-shadow:0 1px 5px #0004;padding:0 5px;font-size:12px}
+.notes{align-items:flex-start;padding:14px 10px 8px;gap:6px}.notes>div{width:104px;overflow:visible;white-space:nowrap}.notes .av{display:block;margin:0 auto}
+.notes .note{width:max-content;min-width:64px;max-width:100px;min-height:34px;max-height:48px;overflow:hidden;margin:0 auto -10px;z-index:1;box-shadow:0 1px 5px #0000001f;cursor:pointer;overflow-wrap:anywhere}
+.nr{display:flex;justify-content:center;align-items:center;height:26px;margin-top:2px}.nr .av{margin:0 -3px;border:1.5px solid var(--bg)}.nr svg{width:19px;height:19px}.nr .i{padding:0 4px}
+.cbar{margin-top:auto;position:sticky;bottom:0;background:var(--bg);display:flex;gap:9px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}.cpill{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--line);border-radius:24px;padding:2px 8px}.cpill input{flex:1;min-width:0;background:none;outline:0;padding:8px}.gif{font-size:9px;font-weight:800;border:1.8px solid;border-radius:7px;width:23px;height:23px;display:grid;place-items:center}.cimg{display:block;max-width:160px;border-radius:12px;margin-top:4px}
+.nr{height:16px;gap:2px;margin-top:2px}.nr .av{margin:0;border:0;background:none}.nr svg{width:13px;height:13px}
+.who{position:relative;display:flex;align-items:center;gap:2px;flex:none}.who select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.mn{display:flex;gap:10px;margin:8px 12px;align-items:flex-end;flex:none}.mn.me{justify-content:flex-end}.mn small{display:block;margin-bottom:8px;font-size:13px}.mn.me small{text-align:right}
+.mw{display:flex;gap:10px}.mn.me .mw{flex-direction:row-reverse}.mw>i{width:4px;border-radius:4px;background:var(--soft)}
+.mc{position:relative;width:180px;height:320px;border-radius:18px;background:#1f1f1b;cursor:pointer;color:#fff}.mc>img{width:100%;height:100%;object-fit:contain;border-radius:18px}
+.mc p{position:absolute;margin:0;transform:translate(-50%,-50%);width:max-content;max-width:94%;text-align:center;white-space:pre-wrap;pointer-events:none}.mc p .at{color:inherit;text-decoration:underline}
+.mc .add{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;color:#000;font-weight:600;border-radius:11px;padding:10px}
+.mc .rx{position:absolute;left:4px;bottom:-16px;width:34px;height:34px;padding:0;border-radius:50%;background:var(--soft);color:var(--fg);border:3px solid var(--bg);display:grid;place-items:center}.mc .rx svg{width:19px;height:19px}
+.stats{padding:4px 12px 0 14px;gap:8px}.stats span{font-size:12px;white-space:nowrap}.stats b{font-size:15px}
+.mc,.mc>img{border-radius:24px}.mc .add{font-size:12px;padding:8px;border-radius:15px}
+.notes .note{max-height:66px}.note small{display:block;font-size:9px;line-height:1.25;color:var(--mute);margin-top:1px}
+.mr.me>div{display:flex;flex-direction:column;align-items:flex-end}.sp{display:flex;gap:8px;margin:2px 0 4px}.mr.me .sp{flex-direction:row-reverse}.sp>i{width:4px;border-radius:4px;background:var(--soft)}
+.sp .mc{width:108px;height:192px;border-radius:18px}.sp .mc>img{border-radius:18px}
+.nv{position:absolute;top:50%;translate:0 -50%;width:30px;height:30px;padding:0;border-radius:50%;background:#fffc;color:#000}
+.th{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.th div{width:76px;text-align:center}.th img{width:76px;height:76px;object-fit:cover;border-radius:8px}.th button{padding:1px 7px;margin:1px}
+.ml{max-height:48vh;overflow:auto;margin:8px 0}.ml .it{display:flex;gap:8px;align-items:center;padding:4px 0}.ml .it img{width:36px;height:36px;object-fit:cover;border-radius:6px}.ml .it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml .it button{padding:2px 9px}
+
+dialog.auth{padding:0;width:min(380px,94vw);border-radius:24px;border:1px solid var(--line);max-height:94dvh;background:linear-gradient(160deg,var(--bg) 40%,var(--au-tint))}
+:root{--au-tint:#eaf4ff;--au-blue:#0064e0;--au-field:#fff;--au-line:#cbd2d9;--au-err:#c62828}
+:root[data-t=dark]{--au-tint:#0f2033;--au-field:#161c22;--au-line:#39434d;--au-err:#ff8a80}
+dialog.auth::backdrop{background:#0008}
+.au{display:flex;flex-direction:column;gap:12px;padding:16px 22px 22px}
+.au .x{align-self:flex-end;background:none;padding:4px 8px;font-size:22px;line-height:1}
+.au .mark{align-self:center;width:58px;height:58px;border-radius:18px;background:var(--au-blue);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.au h3{margin:0;text-align:center;font-size:20px}
+.au p{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+dialog.auth .au input{width:100%;box-sizing:border-box;background:var(--au-field);border:1px solid var(--au-line);border-radius:16px;padding:15px 16px;font-size:16px}
+.au button{border-radius:99px;padding:12px}
+.au .main{background:var(--au-blue);color:#fff}
+.au .ghost{background:none;border:1px solid var(--au-line)}
+.au .new{background:none;border:1px solid var(--au-blue);color:var(--au-blue)}
+:root[data-t=dark] .au .new{color:#6cb0ff;border-color:#6cb0ff}
+.au .text{background:none;padding:4px}
+.au .show{display:flex;gap:8px;align-items:center;margin:0;font-size:13px}
+.au .show input{width:auto!important}
+.au .err{color:var(--au-err)}.au .ok{color:var(--fg)}
+.au .gap{height:14px}
+.au button:disabled{opacity:.55;cursor:default}
+.au :focus-visible,.au-row button:focus-visible{outline:2px solid var(--au-blue,#0064e0);outline-offset:2px}
+.au [hidden]{display:none!important}
+.au-row{padding:4px 16px 8px}.au-row button{width:100%;border-radius:99px;padding:10px;background:var(--au-blue);color:#fff}
+.au-row button.out{background:none;border:1px solid var(--au-line);color:var(--fg);margin-top:8px}
+
+:root,:root[data-t=dark]{--grad:linear-gradient(90deg,#5351d6,#b71fa8);--blue:#5351d6;--au-blue:#5351d6}
+.blue,#admin .on1,.badge,.dots i.on,.au .main,.au .mark,.au-row button:not(.out){background:var(--grad);color:#fff}
+#admin .lk,.au .text,.at,a{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.au .new,:root[data-t=dark] .au .new{border:1px solid transparent;background:var(--grad) text,linear-gradient(var(--au-field),var(--au-field)) padding-box,var(--grad) border-box;-webkit-background-clip:text,padding-box,border-box;background-clip:text,padding-box,border-box;-webkit-text-fill-color:transparent}
+
+.stxt .at,.mc p .at,.msg.me .at{background:none;-webkit-text-fill-color:currentColor;color:inherit;text-decoration:underline}
+#phone .story .grow>small{font-size:14px;color:#e6e6e6!important}
+.cm.sub{margin-left:40px}
+.ca{display:flex;gap:14px;margin-top:2px}.ca button{background:none;padding:2px 0;font-size:12px;color:var(--mute)}
+.cbar{flex-wrap:wrap}.crp{flex-basis:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.crp button{background:none;padding:0}
+/* Pop-up hướng dẫn & rules */
+dialog.guide{padding:0;width:min(420px,94vw);border-radius:22px;border:1px solid var(--line);max-height:88dvh;background:var(--bg);color:var(--fg);box-shadow:0 12px 40px #0004}
+dialog.guide::backdrop{background:#0009;backdrop-filter:blur(3px)}
+.gd{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px}
+.gd h3{margin:0;text-align:center;font-size:19px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gd-box{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;max-height:55dvh;overflow-y:auto}
+.gd-box h4{margin:10px 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.gd-box h4:first-child{margin-top:0}
+.gd-box ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.gd-rule{background:#ff304014;border:1px solid #ff304044;border-radius:12px;padding:10px 12px;margin-top:10px}
+.gd-foot{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.gd-foot label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:0;cursor:pointer}
+.gd-foot input{width:auto!important;margin:0}
+.gd-btn{width:100%;border-radius:99px;padding:11px;background:var(--grad);color:#fff;font-weight:600;border:0;cursor:pointer}
+</style></head><body><div id="root">Đang mở…</div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script type="module">
+const KEY='figsim';
+const idb=await new Promise((ok,no)=>{const r=indexedDB.open(KEY);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const D=await new Promise(ok=>{const r=idb.transaction('s').objectStore('s').get(KEY);r.onsuccess=()=>ok(r.result||{})});
+const subs=new Set,snap=([c,cb])=>cb({docs:Object.keys(D).filter(k=>k.slice(0,k.lastIndexOf('/'))===c).map(k=>({id:k.slice(c.length+1),data:()=>D[k]}))});
+const save=()=>new Promise((ok,no)=>{const t=idb.transaction('s','readwrite');t.objectStore('s').put(D,KEY);t.oncomplete=ok;t.onabort=()=>no(t.error);subs.forEach(snap)});
+const path=(...p)=>p.filter(Boolean).join('/');
+const F={collection:path,doc:path,addDoc:(c,o)=>(D[c+'/'+crypto.randomUUID()]=o,save()),setDoc:(p,o)=>(D[p]={...D[p],...o},save()),
+ updateDoc(p,o){const d={...D[p]};for(const [k,v] of Object.entries(o))d[k]=v?.u!==undefined?[...(d[k]||[]),v.u]:v?.r!==undefined?(d[k]||[]).filter(x=>x!==v.r):v;D[p]=d;return save()},
+ deleteDoc:p=>(delete D[p],save()),getDoc:async p=>({data:()=>D[p]}),onSnapshot(c,cb){const s=[c,cb];subs.add(s);queueMicrotask(()=>subs.has(s)&&snap(s));return()=>subs.delete(s)},arrayUnion:u=>({u}),arrayRemove:r=>({r})};
+const S={ref:()=>({}),async uploadBytes(r,f){const b=await createImageBitmap(f),k=Math.min(1,1080/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);r.url=c.toDataURL('image/jpeg',.85)},getDownloadURL:async r=>r.url};
+// Dán cấu hình Firebase của bạn vào đây (Project settings > Your apps > Web)
+const FIREBASE={apiKey:'AIzaSyAsMMhvocvaQA2eb2mv5nEa_HD8kd7EciY',authDomain:'inst-fic.firebaseapp.com',projectId:'inst-fic',appId:'1:869020102615:web:019a35e8f19e0ec67e6592'};
+let me=null,FA=null,fa=null;
+const U={onAuthStateChanged:(_,cb)=>{U.cb=cb;cb({uid:'local'})}},auth={},db='',st={},$=s=>document.querySelector(s);
+let uid,fics=[],fid,items=[],pov,view='home',arg,idx=0,unFic,unItems;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const rich=s=>esc(s).replace(/@([\w.]+)/g,'<a class="at" data-a="mention" data-id="$1">@$1</a>');
+const toast=t=>{$('#toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').textContent='',5000)};
+const run=async p=>{toast(true?'Đang lưu…':'Mất mạng, chưa lưu được lên máy chủ');try{await p;toast('Đã lưu')}catch(e){toast('Lỗi: '+(e.code||e.message))}};
+const col=()=>F.collection(db,'users',uid,'fics',fid,'items'),ref=id=>F.doc(col(),id);
+const add=o=>run(F.addDoc(col(),{t:Date.now(),...o})),upd=(id,o)=>run(F.updateDoc(ref(id),o)),del=id=>run(F.deleteDoc(ref(id)));
+const of=t=>items.filter(x=>x.type===t).sort((a,b)=>a.t-b.t),get=id=>items.find(x=>x.id===id),ch=id=>get(id)||{username:'?'};
+const fol=(a,b)=>get(`f_${a}_${b}`),can=c=>c.id===pov||!c.private||fol(pov,c.id)?.status==='ok';
+const live=c=>get(c)?.type==='hl'?[...get(c).images.map((u,i)=>({id:c+':'+i,images:[u],t:get(c).t,texts:get(c).tx?.[i]})).filter((_,i)=>!get(c).off?.includes(i)),...(get(c).stories||[]).map(get).filter(Boolean)]:of('story').filter(s=>s.by===c&&(s.keep||Date.now()-s.t<864e5)&&(!s.cf||c===pov||ch(c).close?.includes(pov)));
+const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4|0);return m<60?m+' phút':m<1440?(m/60|0)+' giờ':(m/1440|0)+' ngày'};
+const local=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const av=(id,cls='')=>`<img class="av ${cls}" alt="" src="${esc(ch(id).avatar)}" data-a="profile" data-id="${id}">`;
+const btn=(a,label,id='',cls='')=>`<button class="${cls}" data-a="${a}" data-id="${id}">${label}</button>`;
+const opts=()=>of('char').map(c=>[c.id,c.username]);
+
+// Hộp nhập liệu dùng chung; ảnh nhận từ máy, URL hoặc Ctrl+V
+const layers=x=>x.texts||(x.text?[{t:x.text,color:x.color,x:x.x,y:x.y}]:[]);
+const textForm=(id,i)=>{const L=[...layers(slide(id))],l=L[i]||{};form('Chữ trên tin',[['t','Nội dung','area',l.t],['color','Màu','color',l.color||'#ffffff'],['size','Cỡ chữ','range',l.size||22],['font','Kiểu chữ','select',l.font||'inherit',[['inherit','Hiện đại'],['Georgia,serif','Cổ điển'],['monospace','Đánh máy'],['cursive','Viết tay']]],['bg','Nền chữ','checkbox',l.bg],['remove','Xóa chữ này','checkbox']],({remove,...o})=>{const n={x:50,y:50,...l,...o};i<0?L.push(n):L[i]=n;if(remove)L.splice(i<0?L.length-1:i,1);return setText(id,L)})};
+// Xem trước và cắt ảnh
+const crop=file=>new Promise(done=>{const d=document.createElement('dialog'),u=URL.createObjectURL(file),lim=(v,a,b)=>Math.min(b,Math.max(a,v));d.className='crop';
+ d.innerHTML=`<div class="cw"><img src="${u}" alt="Xem trước"><div class="cb"><i></i></div></div><div class="cr">${['Gốc','Tự do','1:1','4:3','3:4','3:2','2:3','16:9','9:16'].map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div><button class="blue" data-ok>Dùng ảnh</button> <button data-no>Hủy</button>`;
+ document.body.append(d);d.showModal();const img=d.querySelector('img'),box=d.querySelector('.cb');let b,q=0,p;
+ const draw=()=>Object.assign(box.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});
+ const set=r=>{const W=img.width,H=img.height,[m,n]=r.split(':');q=r==='Tự do'?0:r==='Gốc'?W/H:m/n;let w=W,h=q?W/q:H;if(h>H){h=H;w=h*q}b={x:(W-w)/2,y:(H-h)/2,w,h};draw()};
+ img.onload=()=>set('Gốc');
+ box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);p={x:e.clientX,y:e.clientY,s:{...b},z:e.target.tagName==='I'}};
+ box.onpointermove=e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(p.z){const mh=img.height-b.y;let w=lim(p.s.w+dx,30,img.width-b.x),h=q?w/q:lim(p.s.h+dy,30,mh);if(h>mh){h=mh;w=h*q}b.w=w;b.h=h}else{b.x=lim(p.s.x+dx,0,img.width-b.w);b.y=lim(p.s.y+dy,0,img.height-b.h)}draw()};
+ box.onpointerup=()=>p=null;
+ const end=v=>{d.remove();URL.revokeObjectURL(u);done(v)};d.oncancel=()=>end(null);
+ d.onclick=e=>{const t=e.target.dataset;if(t.r)set(t.r);if('no' in t)end(null);if('ok' in t){const k=img.naturalWidth/img.width,c=document.createElement('canvas');c.width=b.w*k;c.height=b.h*k;c.getContext('2d').drawImage(img,b.x*k,b.y*k,c.width,c.height,0,0,c.width,c.height);c.toBlob(end,'image/jpeg',.92)}}});
+const sound=new Set;
+const icf=(k,v='♫')=>[k,(k==='mi'?'Biểu tượng nhạc':'Biểu tượng địa điểm')+' (gõ ký tự hoặc emoji bất kỳ, để trống nếu không cần)','text',v];
+const slide=id=>id.includes(':')?live(id.split(':')[0]).find(x=>x.id===id):get(id);
+const setText=(id,L)=>{const [h,i]=id.split(':');return i===undefined?upd(id,{texts:L,text:''}):upd(h,{tx:{...get(h).tx,[i]:L}})};
+let crep=null;
+const cmts=(p,n)=>{const all=(p.comments||[]).filter(x=>!hid(x.by)),roots=all.filter(x=>!x.re||!all.some(y=>y.t===x.re)),list=n?all.slice(-n):roots.flatMap(r=>[r,...all.filter(x=>x.re===r.t)]);
+ return (n&&all.length>n?`<div class="mute" data-a="comments" data-id="${p.id}" style="cursor:pointer">Xem tất cả ${all.length} bình luận</div>`:'')+list.map(x=>{const l=p.cl?.[x.t]||[],k=`${p.id}|${x.t}`;return `<div class="cm ${!n&&!roots.includes(x)?'sub':''}">${n?'':pic(x.by,roots.includes(x)?32:26)}<div class="grow"><b>${esc(ch(x.by).username)}</b> ${rich(x.text)}${x.img?`<img class="cimg" alt="" src="${esc(x.img)}">`:''}${n?'':`<div class="ca">${p.locked?'':btn('cReply','Trả lời',k)}${btn('cEdit','Sửa',k)}${btn('cDel','Xóa',k)}</div>`}</div><button class="i ${l.includes(pov)?'red':''}" data-a="likeC" data-id="${k}" aria-label="Thích bình luận">${I('heart')}${l.length||''}</button></div>`}).join('')};
+const cFind=k=>{const [id,t]=k.split('|'),p=get(id);return {id,p,x:p.comments.find(c=>c.t===+t)}};
+const grp=()=>get(arg)?.type==='group'?get(arg):null,pairKey=()=>grp()?arg:[pov,arg].sort().join();
+const who=()=>['by','Đăng với tư cách','select',pov,opts()];
+function form(title,fields,done){
+ const d=$('#dlg'),bag={};d.onchange=null;
+ d.innerHTML=`<form><h3>${title}</h3>${fields.map(([k,l,type='text',v='',o])=>`<label>${l}${
+  type==='area'?`<textarea name="${k}">${esc(v)}</textarea>${of('char').map(c=>`<button type="button" data-at="${esc(c.username)}">@${esc(c.username)}</button>`).join(' ')}`:
+  type==='select'?`<select name="${k}">${o.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
+  type==='image'?`<input type="file" name="${k}F" accept="image/*" multiple><div class="th" data-th="${k}"></div><textarea name="${k}" placeholder="Dán URL (mỗi dòng một ảnh) hoặc Ctrl+V ảnh">${esc(v)}</textarea>`:
+  `<input name="${k}" type="${type}" ${type==='checkbox'?(v?'checked':''):`value="${esc(v)}"`}>`}</label>`).join('')}<div class="row"><button class="blue">Lưu</button><button type="button" data-x>Hủy</button></div></form>`;
+ d.onclick=e=>{const n=e.target.dataset.at;if(n){const t=e.target.closest('label').querySelector('textarea');t.value=(t.value?t.value.trimEnd()+' ':'')+'@'+n+' '}};
+ const show=k=>d.querySelector(`[data-th="${k}"]`).replaceChildren(...bag[k].map((file,i)=>{const w=document.createElement('div'),im=new Image,u=URL.createObjectURL(file);im.onload=()=>URL.revokeObjectURL(u);im.src=u;w.append(im);
+  for(const [txt,to] of [['‹',i-1],['✕',null],['›',i+1]]){const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=()=>{const [x]=bag[k].splice(i,1);if(to!==null)bag[k].splice(Math.max(0,to),0,x);show(k)};w.append(b)}return w}));
+ const put=(k,files)=>{(bag[k]??=[]).push(...files);show(k)};
+ d.onpaste=e=>{const f=[...e.clipboardData.files],k=fields.find(x=>x[2]==='image')?.[0];if(f.length&&k){e.preventDefault();put(k,f)}};
+ d.querySelector('[data-x]').onclick=()=>d.close();
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const el=e.target.elements,o={},go=e.target.querySelector('.blue');go.disabled=true;
+  try{for(const [k,,type] of fields){
+   if(type==='image'){const urls=el[k].value.split('\n').map(s=>s.trim()).filter(Boolean);
+    for(const f of bag[k]||[]){toast('Đang tải ảnh…');const r=S.ref(st,`users/${uid}/fics/${fid}/${crypto.randomUUID()}`);const g=await crop(f);if(!g){go.disabled=false;return}await S.uploadBytes(r,g);urls.push(await S.getDownloadURL(r))}
+    o[k]=urls}
+   else o[k]=type==='checkbox'?el[k].checked:el[k].value}
+   d.close();await done(o)}catch(x){go.disabled=false;toast('Lỗi tải ảnh: '+(x.code||x.message))}};
+ for(const [k,,type] of fields)if(type==='image'){const inp=d.querySelector(`[name="${k}F"]`);inp.onchange=()=>{put(k,[...inp.files]);inp.value=''}}
+ d.showModal();
+}
+const charForm=c=>form(c?'Sửa nhân vật':'Thêm nhân vật',[['username','Username','text',c?.username],['name','Tên hiển thị','text',c?.name],['avatar','Avatar (1 ảnh)','image',c?.avatar],['bio','Bio và link','area',c?.bio],['private','Tài khoản riêng tư','checkbox',c?.private],['followers','Ghi đè số followers (trống = tự tính)','text',c?.followers],['following','Ghi đè số following','text',c?.following],['cfNames','Bạn thân (username, cách nhau dấu phẩy)','text',(c?.close||[]).map(i=>ch(i).username).join(', ')]],
+ ({cfNames,avatar,...o})=>{const names=cfNames.split(',').map(s=>s.trim());Object.assign(o,{avatar:avatar.at(-1)||'',close:of('char').filter(x=>names.includes(x.username)).map(x=>x.id)});return c?upd(c.id,o):add({type:'char',...o})});
+
+const P={vol:'M4 9h4l5-4v14l-5-4H4zM16 9q2.500 3 0 6M19 6q4.500 6 0 12',hlt:'M12 3a9 9 0 11-4 17.100M5 17.500L3.800 15.800M3 12.500v-2M4 7.500L5.500 5.500M8 3.800l1.500-.5M12 16l-3.500-3.500a2.300 2.300 0 013.500-3a2.300 2.300 0 013.5 3z',at:'M15 9v4q0 2.500 2 2.500t2-2.500V8a5 5 0 00-5-5H10a5 5 0 00-5 5v8a5 5 0 005 5h7M15 11.500a3 3 0 10-6 0a3 3 0 106 0',down:'M6 9.500q6 7 6 5.500t6-5.500',pin:'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z',reposted:'M4 11V9a4 4 0 014-4h11m-3-3l3 3-3 3M20 13v2a4 4 0 01-4 4H5m3 3l-3-3 3-3M9 12l2 2 4-4',star:'M12 3.500q.7 0 2 4.700 5.700.3 6 1t-3.700 4q1.500 5.300.9 5.800t-5.200-2.500q-4.600 3-5.200 2.500t.9-5.800Q3.300 9.900 4 9.200t6-1q1.300-4.700 2-4.700z',home:'M3 10l9-7 9 7v11h-6v-6H9v6H3z',search:'M3 11a8 8 0 1016 0a8 8 0 10-16 0M17 17l4 4',add:'M8 3h8a5 5 0 015 5v8a5 5 0 01-5 5H8a5 5 0 01-5-5V8a5 5 0 015-5zM12 8v8M8 12h8',reels:'M8 3h8a5 5 0 015 5v8a5 5 0 01-5 5H8a5 5 0 01-5-5V8a5 5 0 015-5zM3 8h18M8 3l3 5M14 3l3 5M10 11.500v6l5-3z',heart:'M12 20C5 15 3 12 3 8.500a4.5 4.5 0 019-1.500a4.5 4.5 0 019 1.500c0 3.500-2 6.500-9 11.500z',send:'M3 5h18l-8.500 15-2.500-8.500zM10 11.500L21 5',comment:'M21 21l-1.500-5A9 9 0 1015.500 19.500z',menu:'M3 8h18M3 16h12',mute:'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',face:'M3 13a8 8 0 1016 0a8 8 0 10-16 0M8 15q3 3 6 0M19 2v6M16 5h6',videof:'M6.500 6h6a4 4 0 014 4v4a4 4 0 01-4 4h-6a4 4 0 01-4-4v-4a4 4 0 014-4zM18.500 10.200l1.600-1.100c.7-.5 1.600 0 1.600.8v4.200c0 .8-.9 1.300-1.600.8l-1.600-1.100q-.5-.3-.5-.9v-1.800q0-.6.5-.9z',stack:'M4 4h13v13H4zM20 8v12H8',repost:'M4 11V8a2 2 0 012-2h13m-3-3l3 3-3 3M20 13v3a2 2 0 01-2 2H5m3 3l-3-3 3-3',save:'M5 3h14v18l-7-6-7 6z',back:'M15 4l-8 8 8 8',more:'M5 12h.01M12 12h.01M19 12h.01',plus:'M12 4v16M4 12h16',camera:'M7 6.500l1-2Q8.700 3 10.500 3h3q1.800 0 2.500 1.500l1 2h1a4 4 0 014 4v6a4 4 0 01-4 4H6a4 4 0 01-4-4v-6a4 4 0 014-4zM8 13a4 4 0 108 0a4 4 0 10-8 0',video:'M5 6.500h8a3 3 0 013 3v5a3 3 0 01-3 3H5a3 3 0 01-3-3v-5a3 3 0 013-3zM16 10.500l5-3v9l-5-3',phone:'M6.600 3.200c.9-.3 1.900.1 2.300 1l1.300 3c.4.8.200 1.700-.5 2.300l-1.100.9c1.200 2.400 2.900 4.100 5.300 5.300l.9-1.100c.6-.7 1.500-.9 2.300-.5l3 1.300c.9.4 1.300 1.400 1 2.300-.6 1.900-2.200 3.100-4.200 3.100C9.400 20.800 3.200 14.600 3.200 7.100c0-2 1.400-3.300 3.400-3.900z',mic:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',image:'M8 3h8a5 5 0 015 5v8a5 5 0 01-5 5H8a5 5 0 01-5-5V8a5 5 0 015-5zM3.500 17.500l4-4q1.700-1.500 3.400 0L18 20.500M14 15.500l1.500-1.300q1.400-1 2.800 0L21 16.500M15 8.500h.01',smile:'M3 12a9 9 0 1018 0a9 9 0 10-18 0M8 14q4 4 8 0M9 9h.01M15 9h.01',compose:'M11 4H8a4 4 0 00-4 4v8a4 4 0 004 4h8a4 4 0 004-4v-3M9 15l.7-3.500L18 3.200a1.900 1.900 0 012.800 2.800L12.500 14.300z',grid:'M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z',tag:'M4 4h16v17H4zM9 10a3 3 0 106 0a3 3 0 10-6 0M7 21q5-8 10 0',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',x:'M5 5l14 14M19 5L5 19',user:'M6 8a4 4 0 108 0a4 4 0 10-8 0M3 20q7-9 14 0M19 6v6M16 9h6',play:'M7 4l13 8-13 8z'};
+const dn=()=>I('down').replace('<svg','<svg class="dn"');
+const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const ib=(a,n,id='',cls='')=>`<button class="i ${cls}" data-a="${a}" data-id="${id}" aria-label="${n}">${I(n)}</button>`;
+const gpic=(g,n,a)=>`<img class="av" alt="" style="width:${n}px;height:${n}px" src="${esc(g.avatar||ch(g.members.find(i=>i!==pov)).avatar)}" data-a="${a}" data-id="${g.id}">`;
+const pic=(id,n=36,a='profile')=>`<img class="av" alt="" style="width:${n}px;height:${n}px" src="${esc(ch(id).avatar)}" data-a="${a}" data-id="${id}">`;
+const ring=(id,n,a='story')=>{const l=live(id);return `<span class="r ${l.length?(l.some(x=>x.cf)?'cf':'on'):''}">${pic(id,n,l.length?a:'profile')}</span>`};
+const head=(back,title,right='')=>`<div class="row head">${ib('go','back',back)}<b class="grow">${title}</b>${right}</div>`;
+const fmt=n=>isNaN(n)?n:(+n).toLocaleString('en-US');
+const stack=(ids,n)=>ids.length?`<span class="stack">${ids.slice(0,3).map(i=>pic(i,n)).join('')}</span>`:'';
+function post(p){const c=ch(p.by),likes=p.likes||[],n=+p.likeCount||likes.length,m=p.images.length,d=new Date(p.t);
+ return `<div class="row">${ring(p.by,34)}<div class="grow" data-a="profile" data-id="${p.by}"><b>${esc(c.username)}</b><div style="font-size:12px">${p.music?esc((p.mi??'♫')+' '+p.music):''}</div></div><button class="i" data-a="editPost" data-id="${p.id}" aria-label="Sửa"><span class="l">${I('more')}</span><span class="d">${I('menu')}</span></button></div>
+ <div class="media"><div class="slides">${p.images.map(u=>`<img alt="" src="${esc(u)}">`).join('')}</div>${p.reposts?.length?`<span class="rp">${pic(p.reposts.at(-1),24)}${I('repost')}</span>`:''}${m>1?`<button class="nv" style="left:8px" data-a="sw" data-id="-1" aria-label="Ảnh trước">‹</button><button class="nv" style="right:8px" data-a="sw" data-id="1" aria-label="Ảnh sau">›</button><span class="count">1/${m}</span>`:''}${p.music?`<button class="snd" data-a="sound" data-id="${p.id}" aria-label="Âm thanh">${I(sound.has(p.id)?'vol':'mute')}</button>`:''}</div>${m>1?`<div class="dots">${p.images.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
+ <div class="row" style="gap:14px;padding-top:9px">${ib('like','heart',p.id,likes.includes(pov)?'red':'')}${p.locked?'':`<button class="i" data-a="comments" data-id="${p.id}">${I('comment')}${p.comments?.length||''}</button>${ib('repost',p.reposts?.includes(pov)?'reposted':'repost',p.id)}`}${ib('share','send',p.id)}<span class="grow"></span>${I('save')}</div>
+ <div style="padding:0 14px 16px">${n?`<div>${stack(likes,21)}${likes.length?`<b>${esc(ch(likes[0]).username)}</b>${n>1?' và <b>những người khác</b>':''} đã thích`:`<b>${fmt(n)} lượt thích</b>`}</div>`:''}<div><b>${esc(c.username)}</b> ${rich(p.text)}</div>${p.locked?'':cmts(p,2)}<small>${Date.now()-p.t>6048e5?d.getDate()+' tháng '+(d.getMonth()+1):ago(p.t)+' trước'}</small></div>`}
+const blk=(a,b)=>get(`b_${a}_${b}`),hid=i=>blk(pov,i)||blk(i,pov);
+const views={
+ comments(){const p=get(arg);return head('home','Bình luận')+(p?`<div style="padding:8px 14px;display:grid;gap:14px">${cmts(p)||'<p class="mute">Chưa có bình luận.</p>'}</div>${p.locked?'':`<div class="cbar">${crep?.post===arg?`<div class="crp">Đang trả lời @${esc(crep.name)}${btn('cCancel','Hủy')}</div>`:''}<label class="who"><img class="av" alt="" style="width:40px;height:40px" src="${esc(ch(as||pov).avatar)}">▾<select id="cas" aria-label="Bình luận với tư cách">${opts().map(([a,b])=>`<option value="${a}" ${a===(as||pov)?'selected':''}>${esc(b)}</option>`).join('')}</select></label><div class="cpill"><input id="say" placeholder="Thêm bình luận cho ${esc(ch(p.by).username)}" aria-label="Thêm bình luận" enterkeyhint="send"><button class="i" data-a="cImg" aria-label="Gửi ảnh">${I('image')}</button><button class="i" data-a="cGif" aria-label="Gửi GIF"><span class="gif">GIF</span></button></div></div>`}`:'')},
+ search(){return `<div class="row head"><input class="grow" style="font-size:15px" placeholder="Tìm kiếm" aria-label="Tìm kiếm" data-search></div>${of('char').filter(c=>!hid(c.id)).map(c=>`<div class="row" data-q="${esc((c.username+' '+(c.name||'')).toLowerCase())}">${pic(c.id,48)}<div class="grow" data-a="profile" data-id="${c.id}" style="cursor:pointer"><b>${esc(c.username)}</b><br><small>${esc(c.name)}</small></div></div>`).join('')}`},
+ home(){const who=of('char').filter(c=>c.id===pov||fol(pov,c.id)?.status==='ok');
+  return `<div class="row head">${ib('newStory','plus')}<span class="logo grow">Instagram</span>${ib('go','heart','activity',of('follow').some(x=>x.to===pov&&!hid(x.from))||of('post').some(p=>p.by===pov&&p.likes?.some(i=>i!==pov))?'dot':'')}${ib('go','send','inbox')}</div>
+  <div class="tray">${who.filter(c=>c.id===pov||live(c.id).length).map(c=>`<div>${ring(c.id,68,'story')}${c.id===pov?`<span class="badge" data-a="newStory">+</span>`:''}<div>${c.id===pov?'Tin của bạn':esc(c.username)}</div></div>`).join('')}</div>
+  ${of('post').reverse().filter(p=>who.some(c=>c.id===p.by)).map(post).join('')||'<p class="lock mute">Chưa có bài đăng.</p>'}`},
+ profile(){if(hid(arg))return head('home',esc(ch(arg).username))+(blk(pov,arg)?`<div class="lock"><h2>Bạn đã chặn tài khoản này</h2>${btn('block','Bỏ chặn',arg,'blue')}</div>`:'<p class="lock">Không tìm thấy người dùng.</p>');const c=ch(arg),mine=arg===pov,f=fol(pov,arg),ps=of('post').filter(p=>p.by===arg).reverse(),all=of('follow').filter(x=>x.status==='ok'),by=all.filter(x=>x.to===arg&&x.from!==pov&&fol(pov,x.from)).map(x=>x.from);
+  const bio=String(c.bio||'').split('\n').map(l=>/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l.trim())?`<a style="display:flex;gap:6px;align-items:center" target="_blank" rel="noopener" href="https://${esc(l.trim().replace(/^https?:\/\//,''))}">${I('link')}${esc(l)}</a>`:`<div>${rich(l)}</div>`).join('');
+  const stat=(n,l)=>`<span><b>${esc(fmt(n))}</b>${l}</span>`;
+  return `${head('home',esc(c.username),ib(mine?'newPost':'blockAsk',mine?'add':'more',arg))}<div class="row" style="padding-top:8px">${ring(arg,88)}<div class="grow"><b style="padding-left:14px">${esc(c.name)}</b><div class="stats">${stat(ps.length,'bài viết')}${stat(c.followers||all.filter(x=>x.to===arg).length,'người theo dõi')}${stat(c.following||all.filter(x=>x.from===arg).length,'đang theo dõi')}</div></div></div>
+  <div style="padding:4px 14px">${bio}</div>${!mine&&by.length?`<div class="row">${stack(by,32)}<span>Có <b>${esc(ch(by[0]).username)}</b>${by.length>1?` và <b>${by.length-1} người khác</b>`:''} theo dõi</span></div>`:''}
+  <div class="row btns">${mine?btn('editChar','Chỉnh sửa',arg)+btn('none','Chia sẻ trang cá nhân'):btn('follow',f?(f.status==='ok'?'Đang theo dõi '+dn():'Đã yêu cầu'):'Theo dõi',arg,f?'':'blue')+(f?.status!=='req'?btn('chat','Nhắn tin',arg)+`<button class="sq" aria-label="Gợi ý">${I('user')}</button>`:'')}</div>
+  ${can({...c,id:arg})?`<div class="tray">${of('hl').filter(h=>h.by===arg).map(h=>`<div data-a="story" data-id="${h.id}"><span class="hl"><img class="av" alt="" style="width:60px;height:60px" src="${esc(h.images[0]||get(h.stories?.[0])?.images[0])}"></span><div>${esc(h.name)}</div></div>`).join('')}${mine?`<div data-a="newHl"><span class="hl"><span style="width:60px;height:60px;place-items:center">${I('plus')}</span></span><div>Mới</div></div>`:''}</div>
+  <div class="tabs"><span>${I('grid')}</span><span>${I('repost')}</span><span>${I('tag')}</span></div><div class="grid">${ps.map(p=>`<div data-a="open" data-id="${p.id}"><img alt="" src="${esc(p.images[0])}">${p.images.length>1?I('stack'):''}</div>`).join('')}</div>`:`<div class="tabs"><span>${I('grid')}</span><span>${I('repost')}</span><span>${I('tag')}</span></div><div class="lock">${I('lock')}<h2>Tài khoản này là riêng tư</h2><small>Theo dõi tài khoản này để xem ảnh của họ.</small></div>`}`},
+ open(){const p=get(arg);return head('home','Bài viết')+(p?post(p):'<p class="lock">Nội dung đã bị xóa.</p>')},
+ activity(){const fs=of('follow').filter(f=>f.to===pov&&!hid(f.from)),req=fs.filter(f=>f.status==='req'),n=[...of('post').filter(p=>p.by===pov).flatMap(p=>[...(p.likes||[]).filter(i=>i!==pov).map(i=>[i,'đã thích bài viết của bạn.',p]),...(p.comments||[]).filter(m=>m.by!==pov).map(m=>[m.by,'đã bình luận: '+(m.text||'[ảnh]'),p])]),...of('post').flatMap(p=>(p.comments||[]).filter(m=>m.by!==pov&&m.text.includes('@'+ch(pov).username)).map(m=>[m.by,'đã nhắc đến bạn trong bình luận: '+m.text,p])),...of('story').filter(x=>x.by===pov).flatMap(x=>(x.likes||[]).filter(i=>i!==pov).map(i=>[i,'đã thích tin của bạn.'])),...fs.filter(f=>f.status==='ok').map(f=>[f.from,'đã theo dõi bạn.'])].filter(x=>!hid(x[0]));
+  return head('home','Thông báo')+(req.length?`<div class="row"><b>Yêu cầu theo dõi</b></div>${req.map(f=>`<div class="row btns">${pic(f.from,44)}<span class="grow"><b>${esc(ch(f.from).username)}</b><br><small>muốn theo dõi bạn</small></span>${btn('accept','Xác nhận',f.id,'blue sq')}${btn('reject','Xóa',f.id,'sq')}</div>`).join('')}`:'')+(n.map(([w,t,p])=>`<div class="row">${pic(w,44)}<span class="grow" data-a="${p?'open':'profile'}" data-id="${p?p.id:w}"><b>${esc(ch(w).username)}</b> ${rich(t)}</span>${p?`<img alt="" width="44" height="44" style="object-fit:cover" src="${esc(p.images[0])}">`:fol(pov,w)?'':btn('follow','Theo dõi',w,'blue')}</div>`).join('')||(req.length?'':'<p class="lock mute">Chưa có thông báo.</p>'))},
+ inbox(){const others=of('char').filter(c=>c.id!==pov&&!hid(c.id)),req=others.filter(c=>isReq(c.id));
+  const row=c=>{const m=between(c.id).at(-1),n=+get(`u_${pov}_${c.id}`)?.n||0;return `<div class="row">${c.type==='group'?gpic(c,56,'chat'):ring(c.id,56)}<div class="grow" data-a="chat" data-id="${c.id}" style="cursor:pointer">${esc(c.username)}<br><small ${n?'style="color:var(--fg);font-weight:700"':''}>${n?`${n} tin nhắn chưa đọc${m?' · '+ago(m.t):''}`:m?esc(m.unsent?'Tin nhắn đã thu hồi':m.mention?(m.from===pov?'Bạn đã nhắc đến họ trong tin':'Đã nhắc đến bạn trong tin của họ'):isSr(m)?(m.from===pov?'Bạn đã trả lời tin của họ':'Trả lời tin của bạn'):m.call?'Cuộc gọi':m.voice?'Tin nhắn thoại':m.text||'Đã gửi ảnh')+' · '+ago(m.t):'Nhấn để nhắn tin'}</small></div>${ib('unread','camera',c.id)}</div>`};
+  const note=c=>{const me=c.id===pov;
+  return `<div><span class="note" data-a="${me?'note':'none'}" data-id="${c.id}">${esc(c.note||(me&&!c.noteSub?'Ghi chú…':''))}${c.noteSub?`<small>${esc(c.noteSub)}</small>`:''}</span><img class="av" alt="" style="width:74px;height:74px" src="${esc(c.avatar)}" data-a="${me?'note':'chat'}" data-id="${c.id}"><div>${me?'Ghi chú của bạn':esc(c.name||c.username)}</div></div>`};
+  return `${head('home',esc(ch(pov).username)+' '+dn(),I('video')+ib('compose','compose'))}<div class="search">⌕ Tìm kiếm</div><div class="tray notes">${[ch(pov),...others.filter(c=>(c.note||c.noteSub)&&fol(pov,c.id)?.status==='ok')].map(c=>note(c.id?c:{...c,id:pov})).join('')}</div>
+  <div class="row"><b class="grow">Tin nhắn</b><button class="i mute" data-a="requests">Tin nhắn đang chờ${req.length?` (${req.length})`:''}</button></div>${[...of('group').filter(g=>g.members.includes(pov)),...others.filter(c=>!isReq(c.id))].map(row).join('')}`},
+ requests(){return head('inbox','Tin nhắn đang chờ')+(of('char').filter(c=>c.id!==pov&&!hid(c.id)&&isReq(c.id)).map(c=>`<div class="row">${pic(c.id,56)}<div class="grow" data-a="chat" data-id="${c.id}">${esc(c.username)}<br><small>${esc(between(c.id).at(-1).text||'Tệp đính kèm')}</small></div>${btn('accReq','Chấp nhận',c.id,'blue')}</div>`).join('')||'<p class="lock mute">Không có tin nhắn đang chờ.</p>')},
+ chat(){const th=of('theme').find(x=>x.pair===pairKey())||{},col=th.color||'#4f3df5',bg=th.bg?`background:url(&quot;${esc(th.bg)}&quot;) center/cover`:th.useBg?`background:${esc(th.bgc)}`:'';
+  const body=m=>{if(m.unsent)return '<i>Tin nhắn đã được thu hồi</i>';
+   if(m.call){const v=m.call==='video',miss=m.st==='miss',name=v?'video':'thoại';return `<div class="call"><span class="ci ${miss?'miss':''}">${m.st==='end'?I(v?'videof':'phone').replace('</svg>',v?'<path style="fill:none;stroke:#878a93;stroke-width:2" d="M7.500 14.500l4.500-4.500M8.500 10h3.500v3.500"/></svg>':'<path style="fill:none" d="M20 4l-5 5M15 5v4h4"/></svg>'):I(v?'videof':'phone')}</span><div><b>${miss?`Cuộc gọi ${name} bị nhỡ`:m.st==='end'?`Cuộc gọi ${name} đã kết thúc`:'Gọi '+name}</b><small>${miss?'':new Date(m.t).toTimeString().slice(0,5)}</small></div></div>${miss?`<div class="back" data-a="call" data-id="${m.call}">Gọi lại</div>`:''}`}
+   return (m.images||[]).map(u=>`<img alt="" src="${esc(u)}">`).join('')+(m.voice?`<span class="call">▶<span class="wave">${[...'3795b6a48c5a73964b72'].map(h=>`<i style="height:${parseInt(h,16)*1.7}px"></i>`).join('')}</span>${+m.voice}s</span>`:'')+rich(isSr(m)?m.text.replace(/^Trả lời Story: /,''):m.text)+(m.edited?' <small>(Đã sửa)</small>':'')};
+  return `<div data-chat style="--me:${col};${bg};display:flex;flex-direction:column;flex:1 0 auto">${head('inbox',`<span style="display:flex;gap:9px;align-items:center">${grp()?gpic(grp(),34,'gEdit'):pic(arg,34)}<span data-a="color" style="font-size:16px;line-height:1.15">${esc(ch(arg).name||ch(arg).username)} ›<br><small style="font-weight:400">${esc(ch(arg).username)}</small></span></span>`,ib('callNew','phone','audio')+ib('callNew','video','video'))}
+  ${isReq(arg)&&!grp()?`<div class="row"><span class="grow mute">Tin nhắn đang chờ</span>${btn('accReq','Chấp nhận',arg,'blue')}</div>`:''}${between(arg).map(m=>{if(m.mention)return mcard(m);const me=m.from===pov;return `<div class="mr ${me?'me':''}">${me?'':pic(m.from,28)}<div>${grp()&&!me?`<small class="q">${esc(ch(m.from).username)}</small>`:''}${isSr(m)?`<small class="q">${me?'Bạn đã trả lời tin của họ':'Đã trả lời tin của bạn'}</small>`:''}${spv(m)}${m.re&&get(m.re)?`<small class="q">↩ ${esc(get(m.re).text||'Ảnh / cuộc gọi')}</small>`:''}${m.fwd&&!m.unsent?`<button class="i" data-a="msg" data-id="${m.id}" aria-label="Tùy chọn tin nhắn">⋯</button>`:`<div class="msg ${m.call&&!m.unsent?'has':me?'me':''}" data-a="msg" data-id="${m.id}" style="max-width:290px">${body(m)}</div>`}${m.react?`<span class="react">${esc(m.react)}</span>`:''}</div></div>`}).join('')}
+  ${re&&get(re)?`<div class="rebar"><span>Đang trả lời: ${esc(get(re).text||'Ảnh')}</span>${ib('noRe','x')}</div>`:''}<div class="bar"><button class="cam i" data-a="photo" aria-label="camera">${I('camera')}</button>${pic(as||pov,30,'as')}<input id="say" placeholder="Nhắn tin…">${ib('send','send')}${ib('voice','mic')}${ib('photo','image')}${I('smile')}${I('add')}</div></div>`},
+ story(){const list=live(arg),x=list[idx=Math.min(idx,Math.max(0,list.length-1))],h=get(arg)?.type==='hl'&&get(arg),who=h?h.by:arg,mine=who===pov;if(!x)return head('home','Không còn tin');
+  if(!h&&!mine&&!x.views?.includes(pov)){const v=pov,r=ref(x.id);queueMicrotask(()=>F.updateDoc(r,{views:F.arrayUnion(v)}))}
+  const extra=[x.music&&esc((x.mi??'♫')+' '+x.music),x.place&&esc((x.pi??'📍')+' '+x.place)].filter(Boolean).join(' · ');
+  return `<div class="story"><div class="bars">${list.map((_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div><div class="row">${pic(who,34)}<span class="grow"><b>${esc(h?h.name:mine?'Tin của bạn':ch(who).username)}</b> <small>${ago(x.t)}</small><div style="font-size:12px">${extra}</div></span>${x.cf?`<span class="star">${I('star').replace('<svg','<svg class="f"')}${dn()}</span>`:''}${ib('editStory','menu',x.id)}${ib('go','x','home')}</div>
+  <div class="stage" data-a="tap"><img alt="" src="${esc(x.images[0])}">${layers(x).map((l,i)=>`<p class="stxt" data-a="layer" data-id="${i}" data-s="${x.id}" style="left:${+(l.x??50)}%;top:${+(l.y??80)}%;color:${esc(l.color||'#ffffff')};font-size:${+(l.size||22)}px;font-family:${esc(l.font||'inherit')};${l.bg?'background:#000a':''}">${rich(l.t)}</p>`).join('')}</div>
+  ${h?'<div style="height:20px"></div>':mine?`<div class="row own"><button class="i" data-a="viewers" data-id="${x.id}">${stack(x.views||[],30)||'👁'}Hoạt động</button><button class="i" data-a="toHl" data-id="${x.id}">${I('hlt')}Nổi bật</button><button class="i" data-a="addText" data-id="${x.id}">${I('at')}Nhắc đến</button><button class="i" data-a="shareSt" data-id="${x.id}">${I('send')}Gửi</button><button class="i" data-a="editStory" data-id="${x.id}">${I('more')}Thêm</button></div>`:`<div class="row" style="padding-bottom:20px"><input id="say" class="pill" placeholder="Gửi tin nhắn…">${ib('heart','heart',x.id,x.likes?.includes(pov)?'red':'')}${ib('sendSt','send',x.id)}</div>`}</div></div>`}
+};
+const tags=x=>[...new Set([...layers(x).map(l=>l.t||'').join(' ').matchAll(/@([\w.]+)/g)].map(m=>m[1].replace(/\.+$/,'')))];
+const mentions=o=>of('story').flatMap(x=>tags(x).map(n=>of('char').find(c=>c.username===n)?.id).filter(t=>t&&t!==x.by&&((x.by===pov&&t===o)||(x.by===o&&t===pov))).map(to=>({mention:x.id,from:x.by,to,t:x.t,text:''})));
+const between=o=>get(o)?.type==='group'?of('msg').filter(m=>m.to===o):[...of('msg').filter(m=>(m.from===pov&&m.to===o)||(m.from===o&&m.to===pov)),...mentions(o)].sort((a,b)=>a.t-b.t);
+const isSr=m=>m.sr||m.text?.startsWith('Trả lời Story: ');
+const spv=m=>{const x=get(m.sr||m.fwd);if(!x||m.unsent)return '';
+ return `${m.fwd?`<small class="q">Đã gửi tin của @${esc(ch(x.by).username)}</small>`:''}<div class="sp"><i></i><div class="mc" data-a="seeSt" data-id="${x.id}"><img alt="" src="${esc(x.images[0])}">${layers(x).map(l=>`<p style="left:${+(l.x??50)}%;top:${+(l.y??80)}%;color:${esc(l.color||'#ffffff')};font-size:${(l.size||22)*.33}px;font-family:${esc(l.font||'inherit')};${l.bg?'background:#000a':''}">${esc(l.t)}</p>`).join('')}</div></div>`};
+const mcard=m=>{const x=get(m.mention),me=m.from===pov,r=x.mr?.[m.to];
+ return `<div class="mn ${me?'me':''}">${me?'':pic(m.from,28)}<div><small class="mute">${me?`Bạn đã nhắc đến @${esc(ch(m.to).username)} trong tin của mình`:'Đã nhắc đến bạn trong tin của họ'}</small><div class="mw"><i></i><div class="mc" data-a="seeSt" data-id="${x.id}"><img alt="" src="${esc(x.images[0])}">${layers(x).map(l=>`<p style="left:${+(l.x??50)}%;top:${+(l.y??80)}%;color:${esc(l.color||'#ffffff')};font-size:${(l.size||22)*.55}px;font-family:${esc(l.font||'inherit')};${l.bg?'background:#000a':''}">${rich(l.t)}</p>`).join('')}${me?'':`<button class="add" data-a="reshare" data-id="${x.id}">Thêm vào tin của bạn</button>`}<button class="rx" data-a="mReact" data-id="${x.id}|${m.to}" aria-label="Thả cảm xúc">${r?esc(r):I('smile')}</button></div></div></div></div>`};
+const isReq=o=>fol(pov,o)?.status!=='ok'&&!get(`a_${pov}_${o}`)&&between(o).length>0&&!between(o).some(m=>m.from===pov);
+
+function render(){
+ const foc=document.activeElement?.id==='say',say=$('#say')?.value,top=$('#screen')?.scrollTop,same=render.k===view+arg+pov;render.k=view+arg+pov;
+ if(!get(pov))pov=of('char')[0]?.id;
+ root.innerHTML=`<div id="app"><main id="phone" class="${view==='story'?'dk':''}"><div class="status"><b>${new Date().toTimeString().slice(0,5)}</b><svg class="sb" viewBox="0 0 70 13"><rect y="8" width="3.5" height="5" rx="1"/><rect x="5" y="5.500" width="3.5" height="7.500" rx="1"/><rect x="10" y="3" width="3.5" height="10" rx="1"/><rect x="15" width="3.5" height="13" rx="1"/><path d="M31 13l-2.800-3.300q2.800-2.200 5.600 0zM26 7q5-4.400 10 0l-1.700 2q-3.300-2.700-6.600 0zM22.500 3q8.500-6.400 17 0l-1.700 2Q31 0 24.200 5z"/><rect x="43.5" y=".5" width="23" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".4"/><rect x="45.5" y="2.500" width="17" height="8" rx="2"/><path d="M68 4.500q3 2 0 4z" opacity=".5"/></svg></div><div class="island"></div><div id="screen">${pov?views[view]():'<p class="lock">Tạo Fic rồi thêm nhân vật ở Admin Panel.</p>'}</div>${['story','chat'].includes(view)?'':`<nav id="nav">${ib('go','home','home',view==='home'?'fill':'')}${ib('go','search','search')}${ib('newPost','add')}${I('reels')}${pov?`<span class="r" style="padding:1px;${view==='profile'?'background:var(--fg)':''}">${pic(pov,27)}</span>`:''}</nav>`}</main>
+ <aside id="admin"><div class="ah"><span class="logo">Instagram</span><small>Quản lý</small></div>
+ <h4>Fic</h4><div class="row"><select id="fic" class="grow" aria-label="Fic">${fics.filter(f=>!f.trashed).map(f=>`<option value="${f.id}" ${f.id===fid?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div><div class="row">${btn('newFic','Tạo Fic','','lk')}${btn('renameFic','Đổi tên','','lk')}${btn('trashFic','Bỏ vào thùng rác','','lk')}</div>
+ ${fics.filter(f=>f.trashed).map(f=>`<div class="row"><span class="grow">${esc(f.name)}</span>${btn('restore','Khôi phục',f.id,'lk')}</div>`).join('')}
+ ${fid?`<h4>Chuyển tài khoản</h4>${of('char').map(c=>`<div class="ar">${pic(c.id,44,'pov')}<div class="grow" data-a="pov" data-id="${c.id}"><b>${esc(c.username)}</b><br><small>${esc(c.name)}${c.private?' (riêng tư)':''}</small></div>${c.id===pov?'<span class="on1">✓</span>':''}${btn('editChar','Sửa',c.id,'lk')}</div>`).join('')}<div class="row">${btn('addChar','Thêm tài khoản','','lk')}</div>`:''}
+ ${fid?`<h4>Nội dung</h4><div class="row">${btn('manage','Chọn, xóa, sắp xếp','','lk')}</div>`:''}<h4>Tài khoản</h4><div class="au-row">${me?`<small>Đang đăng nhập: ${esc(me.email||'')}</small>${btn('signOut','Đăng xuất','','out')}`:btn('auth','Đăng nhập / Tạo tài khoản')}</div>
+ <h4>Cài đặt</h4><div class="ar" data-a="theme"><span class="grow">Chế độ giao diện</span><small>${{light:'Sáng',dark:'Tối',system:'Hệ thống'}[theme]} ›</small></div></aside></div>`;
+ if(same){if($('#say')&&say)$('#say').value=say;$('#screen').scrollTop=top;if(foc)$('#say')?.focus({preventScroll:true})}
+}
+function open(id){fid=id;items=[];pov=null;view='home';unItems?.();unItems=id&&F.onSnapshot(col(),s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('Không đọc được dữ liệu: '+e.code));render()}
+let as=null,re=null;
+const go=(v,a)=>{as=re=crep=null;view=v;arg=a;idx=0;render()};
+const send=o=>hid(arg)?toast('Không thể nhắn tin: đã bị chặn'):(add({type:'msg',from:as||pov,to:grp()?arg:as===arg?pov:arg,text:'',...(re&&{re}),...o}),re=null);
+const addCm=(text,img)=>{const r=crep?.post===arg?crep:null;crep=null;return upd(arg,{comments:F.arrayUnion({by:as||pov,text:r?`@${r.name} ${text}`.trim():text,t:Date.now(),...(r&&{re:r.root}),...(img&&{img})})})};
+const need=()=>pov||(toast('Hãy tạo nhân vật trước'),false);
+const ficForm=f=>form('Tên Fic',[['name','Tên','text',f?.name]],({name})=>{if(!name.trim())return;const c=F.collection(db,'users',uid,'fics');return run(f?F.updateDoc(F.doc(c,f.id),{name}):F.addDoc(c,{name,trashed:false}))});
+const setFic=(id,o)=>run(F.updateDoc(F.doc(db,'users',uid,'fics',id),o));
+const act={
+ go:v=>go(v),profile:id=>go('profile',id),open:id=>go('open',id),chat:id=>{go('chat',id);const k=`u_${pov}_${id}`;if(get(k))del(k)},story:id=>live(id).length?go('story',id):id===pov&&act.newStory(),
+ mention:n=>{const c=of('char').find(c=>c.username===n);c?go('profile',c.id):toast('Không tìm thấy @'+n)},
+ pov:id=>{pov=id;go('home')},addChar:()=>charForm(),editChar:id=>charForm(get(id)),
+ newFic:()=>ficForm(),renameFic:()=>fid&&ficForm(fics.find(f=>f.id===fid)),trashFic:()=>fid&&form('Đưa Fic vào thùng rác?',[],()=>setFic(fid,{trashed:true})),restore:id=>setFic(id,{trashed:false}),
+ newPost:()=>need()&&form('Bài đăng mới',[who(),['images','Ảnh','image'],['text','Caption','area'],icf('mi'),['music','Nhạc / địa điểm'],['locked','Khóa bình luận','checkbox']],o=>o.images.length?add({type:'post',by:pov,likes:[],comments:[],...o}):toast('Chưa có ảnh')),
+ newStory:()=>need()&&form('Story mới',[who(),['color','Màu chữ','color','#ffffff'],['images','Ảnh','image'],['text','Chữ, @mention, link','area'],icf('mi'),['music','Nhạc'],icf('pi','📍'),['place','Địa điểm / chữ phụ'],['cf','Chỉ bạn thân','checkbox'],['keep','Không hết hạn','checkbox']],o=>o.images.length?add({type:'story',by:pov,likes:[],...o}):toast('Chưa có ảnh')),
+ editPost:id=>{const p=get(id);form('Admin sửa bài (không để lại dấu)',[['text','Caption','area',p.text],icf('mi',p.mi??'♫'),['music','Nhạc','text',p.music],['time','Thời gian','datetime-local',local(p.t)],['likeCount','Ghi đè số like (0 = tự tính)','number',p.likeCount||0],['locked','Khóa bình luận','checkbox',p.locked],['remove','Xóa hẳn bài này','checkbox']],({time,remove,likeCount,...o})=>remove?del(id):upd(id,{...o,t:+new Date(time)||p.t,likeCount:+likeCount}))},
+ like:id=>upd(id,{likes:get(id).likes?.includes(pov)?F.arrayRemove(pov):F.arrayUnion(pov)}),heart:id=>act.like(id),
+ share:id=>form('Gửi cho',[['to','Nhân vật','select','',opts()]],({to})=>add({type:'msg',from:pov,to,text:'Đã chia sẻ bài viết',images:[get(id).images[0]]})),
+ follow:id=>{const k=`f_${pov}_${id}`;return run(get(k)?F.deleteDoc(ref(k)):F.setDoc(ref(k),{type:'follow',from:pov,to:id,status:ch(id).private?'req':'ok',t:Date.now()}))},
+ accept:id=>upd(id,{status:'ok'}),reject:del,delStory:id=>form('Xóa Story?',[],()=>del(id)),
+ tap:(_,e)=>{const r=e.target.closest('.stage').getBoundingClientRect();idx=Math.max(0,idx+(e.clientX-r.left<r.width/3?-1:1));idx<live(arg).length?render():go('home')},
+ reply:()=>{const v=$('#say').value.trim();if(v&&arg!==pov){$('#say').value='';send({text:v,sr:live(arg)[idx].id})}},
+ send:()=>{const v=$('#say').value.trim();if(v){$('#say').value='';send({text:v})}},
+ voice:()=>form('Ghi âm giả lập',[['voice','Số giây','number',5]],o=>send({voice:+o.voice})),photo:()=>form('Gửi ảnh',[['images','Ảnh','image'],['text','Chú thích']],o=>o.images.length&&send(o)),
+ msg:id=>{const m=get(id);form('Tin nhắn',[['mode','Thao tác','select','reply',[['reply','Trả lời tin này'],['admin','Admin sửa âm thầm'],['edit','Nhân vật sửa (hiện Đã sửa)'],['unsend','Nhân vật thu hồi'],['del','Admin xóa']]],['text','Nội dung','area',m.text],['from','Người gửi','select',m.from,(grp()?.members||[m.from,m.to]).map(i=>[i,ch(i).username])],['time','Thời gian','datetime-local',local(m.t)],['react','Cảm xúc','select',m.react||'',['','❤️','😆','😮','😢','😡','👍'].map(e=>[e,e||'Không'])]],o=>o.mode==='reply'?(re=id,render()):o.mode==='del'?del(id):o.mode==='unsend'?upd(id,{unsent:true}):o.mode==='edit'?upd(id,{text:o.text,edited:true}):upd(id,{react:o.react,text:o.text,from:o.from,to:grp()||o.from===m.from?m.to:m.from,t:+new Date(o.time)||m.t}))},
+ theme:()=>{const n={light:'dark',dark:'system',system:'light'}[theme];setTheme(n);toast('Giao diện: '+n);run(F.setDoc(F.doc(db,'users',uid),{theme:n},{merge:true}))},
+ logout:()=>U.signOut(auth)
+};
+let theme='system';const mq=matchMedia('(prefers-color-scheme:dark)');
+function setTheme(t){theme=t;try{localStorage.setItem('t',t)}catch{}document.documentElement.dataset.t=t==='system'?(mq.matches?'dark':'light'):t}
+mq.onchange=()=>setTheme(theme);try{setTheme(localStorage.getItem('t')||'system')}catch{setTheme('system')}
+root.addEventListener('scroll',e=>{const t=e.target;if(!t.classList?.contains('slides'))return;const i=Math.round(t.scrollLeft/t.clientWidth),b=t.parentNode,n=b.querySelector('.count');if(n)n.textContent=i+1+'/'+t.children.length;b.nextElementSibling?.querySelectorAll('i').forEach((x,k)=>x.classList.toggle('on',k===i))},true);
+let drag,moved=0;
+root.addEventListener('pointerdown',e=>{const t=e.target.closest('.stxt');if(t)drag={t,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!drag||(!drag.p&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6))return;const r=drag.t.parentNode.getBoundingClientRect(),c=v=>Math.round(Math.min(95,Math.max(5,v)));drag.p={x:c((e.clientX-r.left)/r.width*100),y:c((e.clientY-r.top)/r.height*100)};drag.t.style.left=drag.p.x+'%';drag.t.style.top=drag.p.y+'%'});
+addEventListener('pointerup',()=>{if(drag?.p){moved=Date.now();{const x=slide(drag.t.dataset.s),n=drag.t.dataset.id,p=drag.p;setText(x.id,layers(x).map((l,i)=>i==n?{...l,...p}:l))}}drag=null});
+addEventListener('pointercancel',()=>drag=null);
+root.addEventListener('input',e=>{if(e.target.matches('[data-search]')){const q=e.target.value.trim().toLowerCase();root.querySelectorAll('[data-q]').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')}});
+root.addEventListener('keydown',e=>{const t=e.target;if(t.id!=='say'||e.key!=='Enter'||e.repeat)return;e.preventDefault();
+ // blur để bộ gõ tiếng Việt chốt chữ đang gõ dở trước khi gửi
+ t.blur();setTimeout(()=>{if(view==='chat')act.send();else if(view==='story')act.reply();else if(view==='comments'&&t.value.trim()){const v=t.value.trim();t.value='';addCm(v)}$('#say')?.focus({preventScroll:true})})});
+root.onclick=e=>{if(Date.now()-moved<300)return;const el=e.target.closest('[data-a]');if(el)act[el.dataset.a](el.dataset.id,e)};
+root.onchange=e=>{if(e.target.id==='fic')open(e.target.value);if(e.target.id==='cas'){as=e.target.value;render()}};
+function login(){root.innerHTML=`<form class="box"><h2>Fic Instagram</h2><input name="email" type="email" placeholder="Email" required><input name="pw" type="password" placeholder="Mật khẩu (từ 6 ký tự)"><label><input type="checkbox" id="eye"> Hiện mật khẩu</label><button class="blue" value="in">Đăng nhập</button><button value="up">Đăng ký</button><button value="reset">Quên mật khẩu</button></form>`;
+ const f=$('form');$('#eye').onchange=e=>f.pw.type=e.target.checked?'text':'password';
+ f.onsubmit=async e=>{e.preventDefault();const k=e.submitter.value,m=f.email.value,p=f.pw.value;try{if(k==='reset'){await U.sendPasswordResetEmail(auth,m);toast('Đã gửi email đặt lại mật khẩu')}else await (k==='up'?U.createUserWithEmailAndPassword:U.signInWithEmailAndPassword)(auth,m,p)}catch(x){toast('Lỗi: '+x.code)}}}
+Object.assign(act,{none:()=>{},
+ cReply:k=>{const {id,x}=cFind(k);crep={post:id,root:x.re||x.t,name:ch(x.by).username};render();$('#say')?.focus()},
+ cCancel:()=>{crep=null;render()},
+ cEdit:k=>{const {id,x}=cFind(k);form('Sửa bình luận',[['text','Nội dung','area',x.text]],({text})=>(text.trim()||x.img)&&upd(id,{comments:get(id).comments.map(c=>c.t===x.t?{...c,text:text.trim()}:c)}))},
+ cDel:k=>{const {id,x}=cFind(k);form('Xóa bình luận này? Các trả lời bên dưới cũng bị xóa.',[],()=>{if(crep?.root===x.t)crep=null;return upd(id,{comments:get(id).comments.filter(c=>c.t!==x.t&&c.re!==x.t)})})},
+ sendSt:id=>$('#say')?.value.trim()?act.reply():act.shareSt(id),
+ shareSt:id=>{const to=[...of('char').filter(c=>c.id!==pov&&!hid(c.id)),...of('group').filter(g=>g.members.includes(pov))];if(!to.length)return toast('Chưa có ai để gửi');form('Gửi tin cho',to.map(c=>[c.id,esc(c.username),'checkbox']),async o=>{const ids=Object.keys(o).filter(k=>o[k]);if(!ids.length)return toast('Chưa chọn người nhận');for(const t of ids)await add({type:'msg',from:pov,to:t,text:'',fwd:id});toast('Đã gửi tin')})},
+ unread:id=>form('Số tin nhắn chưa đọc',[['n','Số tin (0 = ẩn)','number',get(`u_${pov}_${id}`)?.n||0]],({n})=>run(F.setDoc(ref(`u_${pov}_${id}`),{type:'unread',n:Math.max(0,+n|0),t:Date.now()}))),
+ gEdit:id=>{const g=get(id);form('Đổi ảnh và tên nhóm',[['username','Tên nhóm','text',g.username],['avatar','Ảnh nhóm (1 ảnh)','image',g.avatar]],({username,avatar})=>upd(id,{username:username.trim()||g.username,avatar:avatar.at(-1)||''}))},
+ seeSt:id=>{const x=get(id),i=live(x.by).findIndex(v=>v.id===id);if(i<0)return toast('Tin này không còn nữa');go('story',x.by);idx=i;render()},
+ reshare:id=>{const x=get(id);return add({type:'story',by:pov,likes:[],images:x.images,texts:layers(x),music:x.music||'',mi:x.mi??'♫'})},
+ mReact:v=>{const [id,to]=v.split('|');form('Cảm xúc',[['e','Cảm xúc','select',get(id).mr?.[to]||'❤️',['❤️','😆','😮','😢','🔥','👏',''].map(e=>[e,e||'Gỡ'])]],({e})=>upd(id,{mr:{...get(id).mr,[to]:e}}))},
+ note:()=>need()&&form('Ghi chú của bạn',[['note','Nội dung (để trống để xóa)','text',ch(pov).note],['noteSub','Text phụ (nhỏ và nhạt hơn)','text',ch(pov).noteSub]],o=>upd(pov,o)),
+ newHl:()=>form('Tin nổi bật mới',[['name','Tên'],['images','Ảnh','image']],o=>o.images.length&&add({type:'hl',by:pov,...o})),
+ call:v=>send({call:v}),callNew:v=>form('Cuộc gọi',[['st','Trạng thái','select','',[['','Đang gọi'],['end','Đã kết thúc'],['miss','Bị nhỡ']]]],o=>send({call:v,st:o.st})),repost:id=>upd(id,{reposts:get(id).reposts?.includes(pov)?F.arrayRemove(pov):F.arrayUnion(pov)}),
+ color:()=>{const pair=pairKey(),x=of('theme').find(t=>t.pair===pair);form('Giao diện đoạn chat',[['color','Màu tin nhắn của bạn','color',x?.color||'#4f3df5'],['img','Hình nền','image'],['useBg','Dùng màu nền bên dưới','checkbox',x?.useBg],['bgc','Màu nền','color',x?.bgc||'#ffffff'],['clear','Xóa hình nền','checkbox']],({img,clear,...o})=>{o.bg=clear?'':img.at(-1)||(o.useBg?'':x?.bg||'');return x?upd(x.id,o):add({type:'theme',pair,...o})})},
+ blockAsk:id=>form(`${blk(pov,id)?'Bỏ chặn':'Chặn'} ${esc(ch(id).username)}?`,[],()=>act.block(id)),
+ block:async id=>{const k=`b_${pov}_${id}`;if(get(k))return del(k);for(const x of [`f_${pov}_${id}`,`f_${id}_${pov}`])if(get(x))await del(x);return run(F.setDoc(ref(k),{type:'block',from:pov,to:id,t:Date.now()}))},
+ editStory:id=>{const h=get(arg);if(h?.type==='hl'){const mine=of('story').filter(x=>x.by===h.by);return form('Sửa tin nổi bật',[['name','Tên','text',h.name],['addT','Thêm chữ vào ảnh đang xem','checkbox'],...mine.map(x=>['s_'+x.id,`<img alt="" width="36" height="52" style="object-fit:cover" src="${esc(x.images[0])}"> Tin ngày ${new Date(x.t).toLocaleDateString('vi')}`,'checkbox',h.stories?.includes(x.id)]),['rm','Gỡ ảnh đang xem khỏi mục này','checkbox'],['del','Xóa cả mục nổi bật','checkbox']],async o=>{if(o.del){go('home');return del(h.id)}let st=mine.filter(x=>o['s_'+x.id]).map(x=>x.id),off=h.off||[];const n=id.split(':')[1];if(o.rm)n===undefined?st=st.filter(v=>v!==id):off=[...off,+n];await upd(h.id,{name:o.name,stories:st,off});if(o.addT&&!o.rm)textForm(id,-1)})}
+  const p=get(id);form('Tùy chọn tin',[['addT','Thêm chữ mới','checkbox'],icf('mi',p.mi??'♫'),['music','Nhạc','text',p.music],icf('pi',p.pi??'📍'),['place','Địa điểm / chữ phụ','text',p.place],['seen','Người đã xem (username, cách nhau dấu phẩy)','text',(p.views||[]).map(i=>ch(i).username).join(', ')],['remove','Xóa tin này','checkbox']],async({remove,seen,addT,...o})=>{if(remove)return del(id);const n=seen.split(',').map(v=>v.trim());await upd(id,{...o,views:of('char').filter(c=>n.includes(c.username)).map(c=>c.id)});if(addT)textForm(id,-1)})},
+ toHl:id=>{const hs=of('hl').filter(h=>h.by===pov);form('Thêm vào tin nổi bật',[...hs.map(h=>[h.id,esc(h.name),'checkbox',h.stories?.includes(id)]),['nw','Tạo mục mới (tên)']],async o=>{for(const h of hs)if(o[h.id]!==!!h.stories?.includes(id))await upd(h.id,{stories:o[h.id]?F.arrayUnion(id):F.arrayRemove(id)});if(o.nw.trim())await add({type:'hl',by:pov,name:o.nw.trim(),images:[],stories:[id]})})},
+ comments:id=>go('comments',id),sound:id=>{sound.has(id)?sound.delete(id):sound.add(id);render()},
+ likeC:v=>{const [id,t]=v.split('|'),p=get(id),l=p.cl?.[t]||[];return upd(id,{cl:{...p.cl,[t]:l.includes(pov)?l.filter(x=>x!==pov):[...l,pov]}})},
+ cImg:()=>form('Bình luận bằng ảnh',[['images','Ảnh','image'],['text','Chú thích']],o=>o.images.length&&addCm(o.text,o.images[0])),
+ cGif:()=>form('Bình luận bằng GIF',[['url','Dán link GIF']],o=>o.url.trim()&&addCm('',o.url.trim())),
+ compose:()=>form('Tin nhắn mới',[['name','Tên nhóm (khi chọn từ 2 người)'],...of('char').filter(c=>c.id!==pov&&!hid(c.id)).map(c=>[c.id,esc(c.username),'checkbox'])],async({name,...o})=>{const m=Object.keys(o).filter(k=>o[k]);if(m.length===1)return go('chat',m[0]);if(m.length){const id=crypto.randomUUID();await run(F.setDoc(ref(id),{type:'group',username:name.trim()||m.map(i=>ch(i).username).join(', '),members:[pov,...m],t:Date.now()}));go('chat',id)}}),
+ requests:()=>go('requests'),accReq:o=>run(F.setDoc(ref(`a_${pov}_${o}`),{type:'acc',t:Date.now()})),
+ addText:id=>textForm(id,-1),layer:i=>textForm(live(arg)[idx].id,+i),
+ viewers:id=>{const p=get(id);form('Người đã xem'+(p.views||[]).map(i=>`<div class="row">${pic(i,36)}<span class="grow">${esc(ch(i).username)}</span>${p.likes?.includes(i)?'❤️':''}</div>`).join(''),[],()=>{})},
+ as:()=>{const m=grp()?.members||[pov,arg];as=m[(m.indexOf(as||pov)+1)%m.length];render()},noRe:()=>{re=null;render()}});
+if(FIREBASE.apiKey){const base='https://www.gstatic.com/firebasejs/10.12.2/';
+ Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]).then(([A,B])=>{FA=B;fa=B.getAuth(A.initializeApp(FIREBASE));
+  B.onAuthStateChanged(fa,async u=>{me=u;const id=u?.uid||'local';if(id===uid)return render();
+   // lần đầu đăng nhập: chép dữ liệu đang có trên máy sang tài khoản
+   if(u&&!Object.keys(D).some(k=>k.startsWith(`users/${id}/`))){for(const k of Object.keys(D))if(k.startsWith('users/local/'))D[k.replace('users/local/',`users/${id}/`)]=structuredClone(D[k]);await save()}
+   U.cb({uid:id})})}).catch(()=>toast('Không tải được Firebase, kiểm tra mạng'))}
+const AUTH_ERR={'auth/email-already-in-use':'Email này đã có tài khoản. Hãy đăng nhập.','auth/invalid-email':'Email chưa đúng định dạng.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/invalid-credential':'Email hoặc mật khẩu chưa đúng.','auth/user-not-found':'Email hoặc mật khẩu chưa đúng.','auth/wrong-password':'Email hoặc mật khẩu chưa đúng.','auth/too-many-requests':'Thử quá nhiều lần. Đợi một lúc rồi thử lại.','auth/network-request-failed':'Không có kết nối mạng.','auth/operation-not-allowed':'Kiểu đăng nhập này chưa được bật trong Firebase.','auth/unauthorized-domain':'Tên miền này chưa được cho phép trong Firebase.','auth/popup-blocked':'Trình duyệt đã chặn cửa sổ đăng nhập Google.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập Google.'};
+const AUTH_VIEW={in:['Đăng nhập','Đăng nhập'],up:['Tạo tài khoản mới','Tạo tài khoản'],reset:['Đặt lại mật khẩu','Gửi email đặt lại']};
+const authDlg=()=>{const d=$('#dlg');d.onpaste=d.onchange=null;d.className='auth';
+ d.innerHTML=`<form class="au"><button type="button" class="x" data-x aria-label="Đóng">×</button><div class="mark" aria-hidden="true">F</div><h3></h3><p>cần hỗ trợ dr acc threads donutstoree của mình nha</p>
+ <input name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+ <input name="pw" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" minlength="6" required>
+ <input name="pw2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password">
+ <label class="show"><input type="checkbox" data-eye> Hiện mật khẩu</label>
+ <p role="alert" data-msg></p>
+ <button class="main"></button>
+ <button type="button" class="text" data-to="reset">Quên mật khẩu?</button>
+ <button type="button" class="ghost" data-g>Tiếp tục với Google</button>
+ <div class="gap"></div>
+ <button type="button" class="new"></button></form>`;
+ const f=d.querySelector('form'),{email,pw,pw2}=f.elements,q=s=>f.querySelector(s),go=q('.main'),sw=q('.new');let mode='in';
+ const say=(t,ok)=>{const m=q('[data-msg]');m.textContent=t;m.className=ok?'ok':'err';m.hidden=!t};
+ const show=m=>{mode=m;q('h3').textContent=AUTH_VIEW[m][0];go.textContent=AUTH_VIEW[m][1];
+  pw.hidden=m==='reset';pw.disabled=m==='reset';pw.autocomplete=m==='up'?'new-password':'current-password';
+  pw2.hidden=pw2.disabled=m!=='up';pw2.required=m==='up';q('.show').hidden=m==='reset';
+  q('[data-to]').hidden=q('[data-g]').hidden=m!=='in';sw.textContent=m==='in'?'Tạo tài khoản mới':'Quay lại đăng nhập';say('')};
+ const work=async p=>{if(!FA)return say(FIREBASE.apiKey?'Đang kết nối, thử lại sau giây lát.':'Chưa dán cấu hình Firebase vào đầu file.');
+  go.disabled=q('[data-g]').disabled=true;say('');
+  try{await p()}catch(x){say(AUTH_ERR[x.code]||'Chưa thực hiện được ('+(x.code||x.message)+').')}
+  go.disabled=q('[data-g]').disabled=false};
+ d.onclick=e=>{const t=e.target;if('x' in t.dataset)d.close();else if(t.dataset.to)show(t.dataset.to);else if(t===sw)show(mode==='in'?'up':'in');else if('g' in t.dataset)work(async()=>{await FA.signInWithPopup(fa,new FA.GoogleAuthProvider());d.close()})};
+ d.onchange=e=>{if('eye' in e.target.dataset)pw.type=pw2.type=e.target.checked?'text':'password'};
+ f.onsubmit=e=>{e.preventDefault();if(mode==='up'&&pw.value!==pw2.value)return say('Hai mật khẩu chưa khớp.');
+  work(async()=>{if(mode==='reset'){await FA.sendPasswordResetEmail(fa,email.value);say('Nếu email này có tài khoản, bạn sẽ nhận được thư đặt lại mật khẩu.',true)}
+   else{await FA[mode==='up'?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](fa,email.value,pw.value);d.close()}})};
+ d.addEventListener('close',()=>{d.className='';d.onclick=d.onchange=null},{once:true});
+ show('in');d.showModal()};
+// Chọn, xóa hàng loạt và đổi trật tự
+const manage=(key='post',sel=new Set)=>{const d=$('#dlg');d.onpaste=null;const name=i=>ch(i).username,groups=new Map([['post',['Bài đăng',[...of('post')].reverse()]]]);
+ const push=(k,label,x)=>(groups.get(k)||groups.set(k,[label,[]]).get(k))[1].push(x);
+ for(const x of of('story'))push('story:'+x.by,'Tin của '+name(x.by),x);
+ for(const m of of('msg')){const g=get(m.to)?.type==='group',p=g?m.to:[m.from,m.to].sort().join();push('msg:'+p,'Tin nhắn: '+(g?name(m.to):p.split(',').map(name).join(' và ')),m)}
+ if(!groups.has(key))key='post';const list=groups.get(key)[1];
+ d.innerHTML=`<h3>Chọn, xóa, sắp xếp</h3><select style="width:100%">${[...groups].map(([k,[l]])=>`<option value="${k}" ${k===key?'selected':''}>${esc(l)}</option>`).join('')}</select><label><input type="checkbox" data-all ${list.length&&list.every(x=>sel.has(x.id))?'checked':''}> Chọn tất cả</label><div class="ml">${list.map((x,i)=>`<div class="it"><input type="checkbox" value="${x.id}" ${sel.has(x.id)?'checked':''}>${x.images?.[0]?`<img alt="" src="${esc(x.images[0])}">`:''}<span>${x.type==='msg'?`<b>${esc(name(x.from))}:</b> ${esc(x.text||(x.call?'Cuộc gọi':x.voice?'Tin thoại':'Ảnh'))}`:x.type==='post'?`<b>${esc(name(x.by))}</b> ${esc(x.text)}`:esc(layers(x).map(l=>l.t).join(' ')||'Tin '+(i+1))}</span><button data-mv="${i},-1" aria-label="Lên">↑</button><button data-mv="${i},1" aria-label="Xuống">↓</button></div>`).join('')||'<p class="mute">Chưa có gì.</p>'}</div><div class="row"><button class="blue" data-del>Xóa đã chọn (${sel.size})</button><button data-x>Đóng</button></div>`;
+ const again=()=>{const top=d.querySelector('.ml').scrollTop;manage(key,sel);d.querySelector('.ml').scrollTop=top};
+ d.onchange=e=>{const t=e.target;if(t.tagName==='SELECT')return manage(t.value);if('all' in t.dataset)list.forEach(x=>t.checked?sel.add(x.id):sel.delete(x.id));else t.checked?sel.add(t.value):sel.delete(t.value);again()};
+ let sure=false;
+ d.onclick=async e=>{const t=e.target;if('x' in t.dataset)return d.close();
+  if(t.dataset.mv){const [i,step]=t.dataset.mv.split(',').map(Number),a=list[i],b=list[i+step];if(!b)return;const at=a.t,bt=b.t===at?at+(key==='post'?-step:step):b.t;D[ref(a.id)]={...D[ref(a.id)],t:bt};D[ref(b.id)]={...D[ref(b.id)],t:at};await save();again()}
+  if('del' in t.dataset&&sel.size){if(!sure){sure=true;t.textContent=`Bấm lần nữa để xóa ${sel.size} mục`;return}sel.forEach(id=>delete D[ref(id)]);await save();sel.clear();again()}};
+ if(!d.open)d.showModal()};
+Object.assign(act,{manage:()=>manage(),auth:authDlg,signOut:()=>FA.signOut(fa),
+ sw:(v,e)=>{const x=e.target.closest('.media').querySelector('.slides');x.scrollBy({left:v*x.clientWidth,behavior:'smooth'})}});
+U.onAuthStateChanged(auth,async u=>{unFic?.();unItems?.();fid=uid=null;items=[];fics=[];$('#dlg').close();if(!u)return login();uid=u.uid;render();
+ unFic=F.onSnapshot(F.collection(db,'users',uid,'fics'),s=>{fics=s.docs.map(d=>({id:d.id,...d.data()}));const ok=fics.filter(f=>!f.trashed);ok.some(f=>f.id===fid)?render():open(ok[0]?.id)},e=>toast('Chưa đọc được Firestore: '+e.code));
+ try{const d=await F.getDoc(F.doc(db,'users',uid));if(d.data()?.theme)setTheme(d.data().theme)}catch{}});
+// Pop-up Hướng dẫn & Rules
+const guideDlg = () => {
+  const d = $('#dlg');
+  if (d.open) return;
+  d.onpaste = d.onchange = null;
+  d.className = 'guide';
+  d.innerHTML = `<div class="gd">
+    <h3>✨ Chào mừng bạn đến với Web ✨</h3>
+    <div class="gd-box">
+      <h4>📖 Hướng dẫn nho nhỏ 🎀</h4>
+      <ul>
+        <li>Web có <b>đầy đủ các tính năng như app</b>, cái nào bạn không thấy thì nó không có =)) Dỡn thui 💖 Web có thể <b>thêm story</b>, <b>chỉnh văn bản trong story</b>, <b>mention trên bình luận và cả story</b>, <b>thêm highlight</b>, <b>đăng ảnh</b>, <b>đổi profile</b>, <b>tạo group chat</b>, <b>share bài viết</b>, <b>share story</b>, <b>repost</b>, <b>tạo dự án riêng cho từng fic</b>, <b>thêm tin nhắn chờ</b> với các tài khoản chưa follow, <b>add bạn thân</b>, và <b>block</b> luôn nha! 🫶🏻</li>
+        <li>Mình đang có hứng thú với <b>vibing code</b> nên làm web cho vui, share với <b>mục đích phi lợi nhuận</b> cho mọi người làm textfic. Đừng sử dụng sai với mục đích ban đầu của mình nhé! 🥺🙏🏻</li>
+        <li>Nếu có <b>lỗi khi sử dụng app</b> hoặc <b>quên mật khẩu</b>, cứ liên hệ với mình, mình sẽ hỗ trợ mn hết mức 💌💬</li>
+      </ul>
+      <div class="gd-rule">
+        <h4>🚫 Rules (Đọc kỹ nha!) ⚠️</h4>
+        <ul>
+          <li><b>KHÔNG share</b> cho các bạn <b>anti KookMin / Guke</b>, <b>anti 1 trong 4 người</b>, <b>anti BTS và ZOFGK</b>.</li>
+          <li><b>KHÔNG dành cho</b> các bạn ship <b>NOTP</b> của mình (<b>🐯🐰 / 🍙🐶</b>). 🙅🏻‍♀️</li>
+        </ul>
+      </div>
+    </div>
+    <div class="gd-foot">
+      <label><input type="checkbox" id="gdNoMore"> Không tự động hiện lại lần sau 🧸</label>
+      <button type="button" class="gd-btn" data-ok>Mình đã đọc và đồng ý! 💖</button>
+    </div>
+  </div>`;
+  d.onclick = e => {
+    if ('ok' in e.target.dataset) {
+      if ($('#gdNoMore')?.checked) localStorage.setItem('hideGuide', '1');
+      d.close();
+    }
+  };
+  d.addEventListener('close', () => { d.className = ''; d.onclick = null; }, { once: true });
+  d.showModal();
+};
+act.guide = guideDlg;
+if (!localStorage.getItem('hideGuide')) setTimeout(guideDlg, 400);
+</script></body></html>
