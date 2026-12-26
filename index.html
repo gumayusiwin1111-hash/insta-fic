@@ -144,13 +144,13 @@ const F={collection:path,doc:path,addDoc:(c,o)=>(D[c+'/'+crypto.randomUUID()]=o,
 const S={ref:()=>({}),async uploadBytes(r,f){const b=await createImageBitmap(f),k=Math.min(1,1080/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);r.url=c.toDataURL('image/jpeg',.85)},getDownloadURL:async r=>r.url};
 // Dán cấu hình Firebase của bạn vào đây (Project settings > Your apps > Web)
 const FIREBASE={
- apiKey: "AIzaSyBUxj-0Mr2_QN7LZCISGWldsOzHZu8C6jI",
-  authDomain: "donutstore-zalo.firebaseapp.com",
-  projectId: "donutstore-zalo",
-  storageBucket: "donutstore-zalo.firebasestorage.app",
-  messagingSenderId: "591336862452",
-  appId: "1:591336862452:web:b8c00ab91a2d1d20c0a4a1",
-  measurementId: "G-ZFLXKHPKN2"
+ apiKey: "AIzaSyALpc46HjgbSKTgigc4AzJ-aquFfBvW_DI",
+  authDomain: "insta-fic.firebaseapp.com",
+  projectId: "insta-fic",
+  storageBucket: "insta-fic.firebasestorage.app",
+  messagingSenderId: "806192891427",
+  appId: "1:806192891427:web:79aed58033e6c7652c9396",
+  measurementId: "G-SMXXS66PGT"
  };
 let me=null,FA=null,fa=null;
 const U={onAuthStateChanged:(_,cb)=>{U.cb=cb;cb({uid:'local'})}},auth={},db='',st={},$=s=>document.querySelector(s);
